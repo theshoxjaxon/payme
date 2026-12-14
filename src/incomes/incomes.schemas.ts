@@ -2,11 +2,15 @@ import { z } from 'zod';
 
 export const incomeIdSchema = z.uuid();
 
+// string -> Date. z.coerce.date() can't be described in JSON Schema, which
+// made the Swagger spec (/docs-json) fail with a 500.
+const dateString = z.string().pipe(z.coerce.date());
+
 export const createIncomeSchema = z.object({
   amount: z.number().int().positive().max(1_000_000_000_000),
   source: z.string().trim().min(1).max(100),
   note: z.string().trim().max(500).optional(),
-  receivedAt: z.coerce.date().optional(),
+  receivedAt: dateString.optional(),
 });
 export type CreateIncomeDto = z.infer<typeof createIncomeSchema>;
 
@@ -17,13 +21,11 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
  * to faqat sana bo'lsa (2026-12-14), o'sha kunning oxirigacha (UTC) olinadi.
  */
 const periodSchema = z.object({
-  from: z.coerce.date().optional(),
+  from: dateString.optional(),
   to: z
-    .preprocess(
-      (v) =>
-        typeof v === 'string' && DATE_ONLY.test(v) ? `${v}T23:59:59.999Z` : v,
-      z.coerce.date(),
-    )
+    .string()
+    .transform((v) => (DATE_ONLY.test(v) ? `${v}T23:59:59.999Z` : v))
+    .pipe(z.coerce.date())
     .optional(),
 });
 
