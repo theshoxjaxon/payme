@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { CurrentUser, Public, TokenService } from '@nestjs/authentication';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CredentialsService } from './credentials.service.js';
 import {
   loginSchema,
@@ -16,7 +17,6 @@ import {
 } from './auth.schemas.js';
 import type { User } from '../users/user.entity.js';
 
-@ApiTags('auth')
 @Controller('auth')
 @ApiTags('Authentication')
 export class AuthController {
@@ -27,9 +27,6 @@ export class AuthController {
 
   /** Ro'yxatdan o'tish: foydalanuvchi yaratadi va darhol token beradi. */
   @Public()
-  @ApiBody({
-    schema: z.toJSONSchema(registerSchema, { io: 'input' }) as object,
-  })
   @Post('register')
   async register(@Body({ schema: registerSchema }) body: RegisterDto) {
     const user = await this.credentials.register(
@@ -45,7 +42,6 @@ export class AuthController {
 
   /** Kirish: email + parol to'g'ri bo'lsa token beradi. */
   @Public()
-  @ApiBody({ schema: z.toJSONSchema(loginSchema, { io: 'input' }) as object })
   @Post('login')
   @HttpCode(200)
   async login(@Body({ schema: loginSchema }) body: LoginDto) {
@@ -58,7 +54,6 @@ export class AuthController {
   }
 
   /** Token bilan joriy foydalanuvchi. */
-  @ApiBearerAuth()
   @Get('me')
   @ApiBearerAuth()
   me(@CurrentUser() user: User) {
