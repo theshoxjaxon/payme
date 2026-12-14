@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { BalanceModule } from './balance/balance.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { IncomesModule } from './incomes/incomes.module.js';
 import { jwtSecret } from './auth/jwt-secret.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       }),
     }),
     AuthModule,
+    IncomesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
