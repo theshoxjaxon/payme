@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { AccountModule } from './account/account.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { BalanceModule } from './balance/balance.module.js';
@@ -27,7 +28,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       }),
     }),
     AuthModule,
-    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
